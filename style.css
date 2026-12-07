@@ -100,11 +100,18 @@ button.opt.wrong { background: #fde2e2; border-color: #d33; color: #a11; }
 .shop-item button:disabled { background: #cbd5e1; cursor: default; }
 .promo-code { margin-top: 20px; padding: 16px; background: #d7f5df; border: 2px dashed #2ea44f; border-radius: 12px; font-size: 24px; font-weight: 800; text-align: center; color: #1a5f2f; letter-spacing: 2px; }
 
-/* Плеер */
+/* Плеер (компьютер) */
 .audio-player { position: fixed; top: 16px; right: 16px; background: rgba(255,255,255,0.95); border: 2px solid #dfe5ec; border-radius: 50px; padding: 8px 16px; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 12px rgba(0,0,0,.1); z-index: 100; transition: all 0.3s; }
 .audio-player button { background: none; border: none; font-size: 18px; cursor: pointer; padding: 4px; color: #222; transition: transform 0.1s; }
 .audio-player button:hover { transform: scale(1.2); }
 .track-info { font-size: 14px; font-weight: 600; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Плеер (телефон) */
+@media (max-width: 600px) {
+  .audio-player { top: 70px; right: 10px; padding: 4px 8px; }
+  .track-info { display: none; }
+  .audio-player button { font-size: 16px; padding: 2px; }
+}
 
 /* Питомцы */
 .pets-btn { position: fixed; top: 16px; left: 70px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #dfe5ec; background: #fff; font-size: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.1); z-index: 100; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
