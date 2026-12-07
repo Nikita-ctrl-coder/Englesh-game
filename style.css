@@ -1,0 +1,115 @@
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; max-width: 520px; margin: 0 auto; padding: 20px; color: #222; background: linear-gradient(135deg, #e0f2fe 0%, #f0f7ff 50%, #e0e7ff 100%); position: relative; overflow-x: hidden; min-height: 100vh; transition: background 0.5s; }
+
+/* Тёмная тема */
+body.night-theme { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%); color: #f8fafc; }
+body.night-theme .card { background: #1e293b; box-shadow: 0 4px 20px rgba(0,0,0,.4); }
+body.night-theme .word-ru { color: #93c5fd; }
+body.night-theme button.opt { background: #334155; color: #f8fafc; border-color: #475569; }
+body.night-theme button.opt:hover:not(:disabled) { background: #475569; border-color: #60a5fa; }
+body.night-theme button.opt.correct { background: #166534; border-color: #22c55e; color: #dcfce7; }
+body.night-theme button.opt.wrong { background: #991b1b; border-color: #ef4444; color: #fee2e2; }
+body.night-theme .slot { color: #93c5fd; border-bottom-color: #475569; }
+body.night-theme .letter-btn { background: #334155; color: #f8fafc; border-color: #475569; }
+body.night-theme .letter-btn:hover:not(:disabled) { background: #475569; border-color: #60a5fa; }
+body.night-theme .controls button { background: #334155; color: #f8fafc; border-color: #475569; }
+body.night-theme .controls button:hover:not(:disabled) { background: #475569; border-color: #60a5fa; }
+body.night-theme .mode-btn { background: #334155; color: #f8fafc; border-color: #475569; }
+body.night-theme .mode-btn:hover { background: #475569; border-color: #60a5fa; }
+body.night-theme .mode-btn small { color: #94a3b8; }
+body.night-theme .topbar { color: #94a3b8; }
+body.night-theme .progress { background: #334155; }
+body.night-theme .audio-player { background: rgba(30,41,59,0.95); border-color: #475569; color: #f8fafc; }
+body.night-theme .audio-player button { color: #f8fafc; }
+body.night-theme .shop-item { background: #334155; border-color: #475569; }
+body.night-theme .shop-item-desc { color: #94a3b8; }
+body.night-theme .pet-card { background: #334155; border-color: #475569; }
+
+/* Основная карточка */
+.card { background: #fff; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,.08); position: relative; z-index: 10; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 14px; color: #666; }
+.timer { font-weight: 700; font-size: 18px; color: #2b7a4b; }
+.timer.low { color: #d33; }
+.progress { height: 6px; background: #e5e9ef; border-radius: 3px; overflow: hidden; margin-bottom: 20px; }
+.progress > div { height: 100%; width: 0; background: #3b82f6; transition: width .4s; }
+.emoji { text-align: center; font-size: 90px; line-height: 1; margin-bottom: 12px; }
+.word-ru { font-size: 34px; font-weight: 800; text-align: center; color: #2563eb; margin-bottom: 6px; }
+.prompt { text-align: center; font-size: 15px; color: #888; margin-bottom: 20px; }
+
+/* Варианты ответов */
+.options { display: flex; flex-direction: column; gap: 10px; }
+button.opt { padding: 16px; font-size: 20px; text-align: center; cursor: pointer; border: 2px solid #dfe5ec; border-radius: 10px; background: #fafbfc; font-weight: 600; color: #222; }
+button.opt:hover:not(:disabled) { border-color: #3b82f6; background: #f0f6ff; }
+button.opt.correct { background: #d7f5df; border-color: #2ea44f; color: #1a5f2f; }
+button.opt.wrong { background: #fde2e2; border-color: #d33; color: #a11; }
+
+/* Сборка слова */
+.answer-slots { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; min-height: 60px; }
+.slot { width: 48px; height: 60px; border-bottom: 3px solid #cbd5e1; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; color: #2563eb; }
+.slot.filled { border-bottom-color: #2563eb; }
+.slot.correct { color: #2ea44f; border-bottom-color: #2ea44f; }
+.slot.wrong { color: #d33; border-bottom-color: #d33; }
+.letters { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; min-height: 60px; }
+.letter-btn { width: 54px; height: 60px; font-size: 26px; font-weight: 700; cursor: pointer; border: 2px solid #dfe5ec; border-radius: 10px; background: #fafbfc; color: #222; }
+.letter-btn:hover:not(:disabled) { border-color: #3b82f6; background: #f0f6ff; }
+.letter-btn:disabled { opacity: 0.25; cursor: default; }
+
+/* Кнопки управления */
+.controls { display: flex; justify-content: center; gap: 10px; margin-top: 4px; }
+.controls button { padding: 12px 20px; font-size: 15px; border: 2px solid #dfe5ec; background: #fafbfc; border-radius: 10px; cursor: pointer; font-weight: 600; color: #222; }
+.controls button:hover:not(:disabled) { border-color: #3b82f6; background: #f0f6ff; }
+.controls button:disabled { opacity: 0.4; cursor: default; }
+.controls button.primary { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+.controls button.primary:hover:not(:disabled) { background: #2563eb; border-color: #2563eb; }
+.controls button.primary:disabled { background: #93c5fd; border-color: #93c5fd; opacity: 0.6; }
+.feedback { margin-top: 16px; font-size: 17px; font-weight: 600; min-height: 24px; text-align: center; }
+.feedback.ok { color: #2ea44f; }
+.feedback.fail { color: #d33; }
+
+/* Меню выбора режима */
+.mode-select { text-align: center; }
+.mode-select h2 { margin-bottom: 24px; font-size: 24px; }
+.mode-btn { display: block; width: 100%; padding: 20px; margin-bottom: 12px; font-size: 18px; font-weight: 600; border: 2px solid #dfe5ec; background: #fafbfc; border-radius: 14px; cursor: pointer; text-align: left; color: #222; }
+.mode-btn:hover { border-color: #3b82f6; background: #f0f6ff; }
+.mode-btn small { display: block; font-size: 14px; font-weight: 400; color: #888; margin-top: 4px; }
+
+/* Результаты и статистика */
+.results { text-align: center; }
+.results .big { font-size: 48px; font-weight: 800; color: #3b82f6; margin: 12px 0; }
+.results button { margin: 8px 6px 0; padding: 12px 24px; font-size: 16px; border: none; border-radius: 10px; background: #3b82f6; color: #fff; cursor: pointer; }
+.results button:hover { background: #2563eb; }
+.results button.secondary { background: #fafbfc; color: #222; border: 2px solid #dfe5ec; }
+.results button.secondary:hover { background: #f0f6ff; border-color: #3b82f6; }
+.bottom-nav { margin-top: 16px; text-align: center; }
+.bottom-nav button { padding: 10px 18px; font-size: 14px; border: 2px solid #dfe5ec; background: #fafbfc; border-radius: 10px; cursor: pointer; font-weight: 600; color: #222; }
+.bottom-nav button:hover:not(:disabled) { border-color: #3b82f6; background: #f0f6ff; }
+.bottom-nav button:disabled { opacity: 0.4; cursor: default; }
+
+/* Снежинки */
+.snowflake { position: fixed; top: -50px; color: #93c5fd; text-shadow: 0 0 8px rgba(59, 130, 246, 0.6); font-weight: bold; user-select: none; pointer-events: none; z-index: 999; animation: fall linear infinite; }
+@keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
+
+/* Магазин */
+.shop-btn { position: fixed; top: 16px; left: 16px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #dfe5ec; background: #fff; font-size: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.1); z-index: 100; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.shop-btn:hover { transform: scale(1.1); border-color: #3b82f6; }
+.shop-item { display: flex; justify-content: space-between; align-items: center; padding: 16px; border: 2px solid #dfe5ec; border-radius: 12px; margin-bottom: 12px; background: #fafbfc; }
+.shop-item-info { text-align: left; }
+.shop-item-title { font-weight: 700; font-size: 16px; }
+.shop-item-desc { font-size: 13px; color: #888; margin-top: 4px; }
+.shop-item button { padding: 10px 16px; border-radius: 8px; border: none; background: #3b82f6; color: #fff; font-weight: 600; cursor: pointer; }
+.shop-item button:disabled { background: #cbd5e1; cursor: default; }
+.promo-code { margin-top: 20px; padding: 16px; background: #d7f5df; border: 2px dashed #2ea44f; border-radius: 12px; font-size: 24px; font-weight: 800; text-align: center; color: #1a5f2f; letter-spacing: 2px; }
+
+/* Плеер */
+.audio-player { position: fixed; top: 16px; right: 16px; background: rgba(255,255,255,0.95); border: 2px solid #dfe5ec; border-radius: 50px; padding: 8px 16px; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 12px rgba(0,0,0,.1); z-index: 100; transition: all 0.3s; }
+.audio-player button { background: none; border: none; font-size: 18px; cursor: pointer; padding: 4px; color: #222; transition: transform 0.1s; }
+.audio-player button:hover { transform: scale(1.2); }
+.track-info { font-size: 14px; font-weight: 600; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Питомцы */
+.pets-btn { position: fixed; top: 16px; left: 70px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #dfe5ec; background: #fff; font-size: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.1); z-index: 100; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.pets-btn:hover { transform: scale(1.1); border-color: #d97706; }
+.pets-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+.pet-card { background: #fafbfc; border: 2px solid #dfe5ec; border-radius: 12px; padding: 10px; text-align: center; }
+.pet-card .pet-emoji { font-size: 40px; }
+.pet-card .pet-name { font-size: 12px; font-weight: 600; margin-top: 4px; }

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Английский для сестры</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <button class="shop-btn" id="shopBtn" title="Магазин">🛒</button>
+  <button class="pets-btn" id="petsBtn" title="Мои питомцы">🐾</button>
+
+  <div class="audio-player" id="audioPlayer">
+    <button id="prevTrack" title="Предыдущий">⏮</button>
+    <button id="playPauseBtn" title="Играть/Пауза">▶️</button>
+    <button id="nextTrack" title="Следующий">⏭</button>
+    <div class="track-info" id="trackTitle">Нажми Play</div>
+  </div>
+  
+  <div class="card" id="app"></div>
+  
+  <!-- Подключаем скрипты из папки js по порядку -->
+  <script src="js/words.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
