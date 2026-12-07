@@ -17,36 +17,3 @@ function speak(text) {
   currentAudio = new Audio(`sounds/${text.toLowerCase()}.mp3`);
   currentAudio.play().catch(e => console.log(`Не найден звук: ${text}.mp3`));
 }
-
-let bgMusic = null, currentTrackIndex = 0, isMusicPlaying = false;
-function updatePlayerUI() {
-  const trackTitle = document.getElementById('trackTitle');
-  const playBtn = document.getElementById('playPauseBtn');
-  if (!trackTitle || !playBtn) return;
-  if (PLAYLIST.length === 0) { trackTitle.textContent = "Нет треков"; return; }
-  trackTitle.textContent = PLAYLIST[currentTrackIndex].title;
-  playBtn.textContent = isMusicPlaying ? "⏸" : "▶️";
-}
-function playMusic() {
-  if (!bgMusic) {
-    bgMusic = new Audio(PLAYLIST[currentTrackIndex].file);
-    bgMusic.loop = true; bgMusic.volume = 0.15;
-    bgMusic.addEventListener('ended', () => { nextTrack(); });
-  }
-  bgMusic.play().then(() => { isMusicPlaying = true; updatePlayerUI(); }).catch(e => console.log("Ошибка музыки:", e));
-}
-function pauseMusic() { if (bgMusic) { bgMusic.pause(); isMusicPlaying = false; updatePlayerUI(); } }
-function nextTrack() {
-  currentTrackIndex = (currentTrackIndex + 1) % PLAYLIST.length;
-  if (bgMusic) bgMusic.pause();
-  bgMusic = new Audio(PLAYLIST[currentTrackIndex].file);
-  bgMusic.loop = true; bgMusic.volume = 0.15;
-  playMusic();
-}
-function prevTrack() {
-  currentTrackIndex = (currentTrackIndex - 1 + PLAYLIST.length) % PLAYLIST.length;
-  if (bgMusic) bgMusic.pause();
-  bgMusic = new Audio(PLAYLIST[currentTrackIndex].file);
-  bgMusic.loop = true; bgMusic.volume = 0.15;
-  playMusic();
-}

@@ -159,12 +159,10 @@ function createSnowflakes() {
 document.addEventListener('click', (e) => { if (e.target && e.target.id === 'homeBtn') { ensureAudio(); if (currentAudio) currentAudio.pause(); renderModeSelect(); } });
 document.getElementById('shopBtn').addEventListener('click', () => { ensureAudio(); renderShop(); });
 document.getElementById('petsBtn').addEventListener('click', () => { ensureAudio(); renderPets(); });
-document.getElementById('playPauseBtn').addEventListener('click', () => { ensureAudio(); if (isMusicPlaying) pauseMusic(); else playMusic(); });
-document.getElementById('nextTrack').addEventListener('click', () => { ensureAudio(); nextTrack(); });
-document.getElementById('prevTrack').addEventListener('click', () => { ensureAudio(); prevTrack(); });
+
+// Убрали подключение кнопок плеера, так как самого плеера больше нет
 
 if (nightThemeOn) { document.body.classList.add('night-theme'); }
 checkDailyBonus();
 renderModeSelect();
 createSnowflakes();
-updatePlayerUI();
