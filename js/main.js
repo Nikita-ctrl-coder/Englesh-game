@@ -6,7 +6,8 @@ let hasNightTheme = localStorage.getItem('hasNightTheme') === 'true';
 let nightThemeOn = localStorage.getItem('nightThemeOn') === 'true';
 let titleClicks = 0;
 let ownedPets = JSON.parse(localStorage.getItem('ownedPets')) || [];
-let petPositions = JSON.parse(localStorage.getItem('petPositions')) || {}; // Храним позиции
+let petPositions = JSON.parse(localStorage.getItem('petPositions')) || {};
+let petsVisible = localStorage.getItem('petsVisible') !== 'false'; // По умолчанию включены
 let lastBonusDate = localStorage.getItem('lastBonusDate') || null;
 let completedLevels = JSON.parse(localStorage.getItem('completedLevels')) || [];
 const app = document.getElementById('app');
@@ -17,13 +18,22 @@ function savePets() { localStorage.setItem('ownedPets', JSON.stringify(ownedPets
 function saveLevels() { localStorage.setItem('completedLevels', JSON.stringify(completedLevels)); }
 function savePetPositions() { localStorage.setItem('petPositions', JSON.stringify(petPositions)); }
 
+function togglePetsVisibility() {
+  petsVisible = !petsVisible;
+  localStorage.setItem('petsVisible', petsVisible.toString());
+  spawnPets();
+  renderPets();
+}
+
 // ===== ПЛАВАЮЩИЕ ПИТОМЦЫ =====
 function spawnPets() {
   const container = document.getElementById('petsContainer');
   if (!container) return;
   container.innerHTML = ''; // Очищаем старых
 
-  ownedPets.forEach(id => {
+  if (!petsVisible) return; // Если выключено — ничего не рисуем
+
+  ownedPets.forEach((id, index) => {
     const petData = PETS.find(p => p.id === id);
     if (!petData) return;
 
@@ -32,10 +42,16 @@ function spawnPets() {
     petEl.textContent = petData.emoji;
     petEl.id = `pet-${id}`;
 
-    // Берем сохраненную позицию или ставим рандомную
-    const pos = petPositions[id] || { x: Math.random() * (window.innerWidth - 100), y: Math.random() * (window.innerHeight - 100) };
-    petEl.style.left = pos.x + 'px';
-    petEl.style.top = pos.y + 'px';
+    // Берем сохраненную позицию (в процентах) или ставим внизу экрана
+    let posX = petPositions[id] ? petPositions[id].x : 50 + (index * 10);
+    let posY = petPositions[id] ? petPositions[id].y : 80 + (index % 3 * 5);
+
+    // Ограничиваем, чтобы не улетели за экран при первом запуске
+    posX = Math.max(5, Math.min(posX, 90));
+    posY = Math.max(5, Math.min(posY, 90));
+
+    petEl.style.left = posX + 'vw'; // Используем vw (проценты от ширины экрана)
+    petEl.style.top = posY + 'vh';  // Используем vh (проценты от высоты экрана)
 
     // Логика перетаскивания
     let isDragging = false;
@@ -47,7 +63,12 @@ function spawnPets() {
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
       startX = clientX; startY = clientY;
-      initialX = parseInt(petEl.style.left, 10); initialY = parseInt(petEl.style.top, 10);
+      
+      // Получаем текущие координаты в пикселях
+      const rect = petEl.getBoundingClientRect();
+      initialX = rect.left;
+      initialY = rect.top;
+      
       e.preventDefault();
     };
 
@@ -59,14 +80,18 @@ function spawnPets() {
       let newX = initialX + (clientX - startX);
       let newY = initialY + (clientY - startY);
 
-      // Ограничиваем экраном
-      newX = Math.max(0, Math.min(newX, window.innerWidth - 60));
-      newY = Math.max(0, Math.min(newY, window.innerHeight - 60));
+      // Ограничиваем экраном (чтобы не улетели)
+      newX = Math.max(0, Math.min(newX, window.innerWidth - 50));
+      newY = Math.max(0, Math.min(newY, window.innerHeight - 50));
 
       petEl.style.left = newX + 'px';
       petEl.style.top = newY + 'px';
       
-      petPositions[id] = { x: newX, y: newY };
+      // Переводим обратно в проценты для сохранения
+      petPositions[id] = { 
+        x: (newX / window.innerWidth) * 100, 
+        y: (newY / window.innerHeight) * 100 
+      };
     };
 
     const onEnd = () => {
@@ -77,7 +102,6 @@ function spawnPets() {
       }
     };
 
-    // Обработчики для мыши и тача
     petEl.addEventListener('mousedown', onStart);
     document.addEventListener('mousemove', onMove);
     document.addEventListener('mouseup', onEnd);
@@ -164,7 +188,25 @@ function renderPets() {
     }
     gridHtml += `</div>`;
   });
-  app.innerHTML = `<div class="mode-select"><h2>🐾 Мои питомцы</h2><p style="color:#888; margin-bottom:20px;">Баланс: 🪙 ${coins}</p><div class="pets-grid">${gridHtml}</div><button id="petsBackBtn" class="secondary" style="margin-top:20px; width:100%;">← Назад</button></div>`;
+
+  const toggleText = petsVisible ? 'Выключить' : 'Включить';
+  const toggleClass = petsVisible ? 'background:#d33;' : 'background:#2ea44f;';
+
+  app.innerHTML = `<div class="mode-select">
+    <h2>🐾 Мои питомцы</h2>
+    <p style="color:#888; margin-bottom:20px;">Баланс: 🪙 ${coins}</p>
+    
+    <div class="pet-toggle-container">
+      <div style="font-weight:bold;">Показывать питомцев на экране</div>
+      <button id="togglePetsBtn" style="padding:8px 16px; border:none; border-radius:8px; color:#fff; cursor:pointer; ${toggleClass}">${toggleText}</button>
+    </div>
+
+    <div class="pets-grid">${gridHtml}</div>
+    <button id="petsBackBtn" class="secondary" style="margin-top:20px; width:100%;">← Назад</button>
+  </div>`;
+  
+  document.getElementById('togglePetsBtn').addEventListener('click', togglePetsVisibility);
+
   document.querySelectorAll('.buy-pet-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.id;
