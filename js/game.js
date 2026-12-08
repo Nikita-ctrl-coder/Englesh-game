@@ -7,6 +7,23 @@ function shuffle(arr) {
   return a;
 }
 
+// Функция для получения кода картинки из эмодзи
+function getEmojiCode(emoji) {
+  const points = [];
+  for (let i = 0; i < emoji.length; i++) {
+    points.push(emoji.codePointAt(i).toString(16));
+    if (emoji.codePointAt(i) > 0xffff) i++;
+  }
+  return points.join('-');
+}
+
+// Универсальная функция для отрисовки картинки
+function getVisualHtml(q, size = "150px") {
+  // Ссылка на красивую SVG-иконку
+  const iconUrl = `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${getEmojiCode(q.emoji)}.svg`;
+  return `<img src="${iconUrl}" class="word-image" style="max-height: ${size};">`;
+}
+
 function startGame() {
   if (mode === "story") { renderStoryMenu(); return; }
   const pool = shuffle(WORDS);
@@ -20,9 +37,9 @@ function startGame() {
   } else if (mode === "listen") {
     gameQuestions = pool.map(w => {
       const otherWords = WORDS.filter(x => x.emoji !== w.emoji);
-      const wrongOptions = shuffle(otherWords).slice(0, 3).map(x => x.emoji);
-      const options = shuffle([w.emoji, ...wrongOptions]);
-      return { ...w, options, answerIndex: options.indexOf(w.emoji) };
+      const wrongOptions = shuffle(otherWords).slice(0, 3).map(x => x.en); 
+      const options = shuffle([w.en, ...wrongOptions]);
+      return { ...w, options, answerIndex: options.indexOf(w.en) };
     });
   } else {
     gameQuestions = pool;
@@ -74,6 +91,7 @@ function showNextButton() {
   wrap.appendChild(nextBtn); feedback.parentNode.insertBefore(wrap, feedback.nextSibling);
 }
 
+// РЕЖИМ 1: ВИКТОРИНА
 function renderQuiz(q) {
   const prevChoice = userChoices[index];
   const isAnswered = prevChoice !== null && prevChoice !== undefined;
@@ -88,7 +106,7 @@ function renderQuiz(q) {
     if (prevChoice === q.answerIndex) { feedbackHtml = `✅ Правильно! ${q.en} = ${q.ru}`; feedbackClass = 'feedback ok'; }
     else { feedbackHtml = `❌ Неверно. Правильно: ${q.en}`; feedbackClass = 'feedback fail'; }
   }
-  app.innerHTML = `${topbarAndProgress()}<div class="emoji">${q.emoji}</div><div class="word-ru">${q.ru}</div><div class="prompt">Как это будет по-английски?</div><div class="options" id="options">${optionsHtml}</div><div class="feedback ${feedbackClass}" id="feedback">${feedbackHtml}</div>${backButtonHtml()}`;
+  app.innerHTML = `${topbarAndProgress()}${getVisualHtml(q)}<div class="word-ru">${q.ru}</div><div class="prompt">Как это будет по-английски?</div><div class="options" id="options">${optionsHtml}</div><div class="feedback ${feedbackClass}" id="feedback">${feedbackHtml}</div>${backButtonHtml()}`;
   if (!isAnswered) {
     document.querySelectorAll('.opt').forEach(btn => {
       btn.addEventListener('mouseenter', () => { clearTimeout(hoverTimeout); const text = btn.textContent; hoverTimeout = setTimeout(() => speak(text), 250); });
@@ -99,14 +117,17 @@ function renderQuiz(q) {
   bindBackButton();
 }
 
+// РЕЖИМ 2: АУДИРОВАНИЕ
 function renderListen(q) {
   const prevChoice = userChoices[index];
   const isAnswered = prevChoice !== null && prevChoice !== undefined;
   let optionsHtml = '';
   q.options.forEach((opt, i) => {
+    const wordObj = WORDS.find(w => w.en === opt);
+    const visual = wordObj ? getVisualHtml(wordObj, "60px") : opt;
     let cls = 'opt'; let disabled = '';
     if (isAnswered) { disabled = 'disabled'; if (i === q.answerIndex) cls += ' correct'; else if (i === prevChoice) cls += ' wrong'; }
-    optionsHtml += `<button class="${cls}" data-i="${i}" style="font-size:40px;" ${disabled}>${opt}</button>`;
+    optionsHtml += `<button class="${cls}" data-i="${i}" style="height:100px; display:flex; align-items:center; justify-content:center;" ${disabled}>${visual}</button>`;
   });
   let feedbackHtml = ''; let feedbackClass = '';
   if (isAnswered) {
@@ -124,6 +145,7 @@ function renderListen(q) {
   bindBackButton();
 }
 
+// РЕЖИМ 3: СОБЕРИ СЛОВО
 function renderSpell(q) {
   const prevChoice = userChoices[index];
   const isAnswered = prevChoice !== null && prevChoice !== undefined;
@@ -147,7 +169,7 @@ function renderSpell(q) {
     if (prevChoice === currentWord) { feedbackHtml = `✅ Правильно! ${currentWord} = ${q.ru}`; feedbackClass = 'feedback ok'; }
     else { feedbackHtml = `❌ Неверно. Правильно: ${currentWord}`; feedbackClass = 'feedback fail'; }
   }
-  app.innerHTML = `${topbarAndProgress()}<div class="emoji">${q.emoji}</div><div class="word-ru">${q.ru}</div><div class="prompt">Собери английское слово из букв</div><div class="answer-slots" id="slots">${slotsHtml}</div><div class="letters" id="letters">${lettersHtml}</div><div class="controls">${isAnswered ? '' : '<button id="undo">⌫ Стереть</button><button id="hint">💡 Подсказка</button><button id="check" class="primary" disabled>Проверить</button>'}</div><div class="feedback ${feedbackClass}" id="feedback">${feedbackHtml}</div>${backButtonHtml()}`;
+  app.innerHTML = `${topbarAndProgress()}${getVisualHtml(q, "100px")}<div class="word-ru">${q.ru}</div><div class="prompt">Собери английское слово из букв</div><div class="answer-slots" id="slots">${slotsHtml}</div><div class="letters" id="letters">${lettersHtml}</div><div class="controls">${isAnswered ? '' : '<button id="undo">⌫ Стереть</button><button id="hint">💡 Подсказка</button><button id="check" class="primary" disabled>Проверить</button>'}</div><div class="feedback ${feedbackClass}" id="feedback">${feedbackHtml}</div>${backButtonHtml()}`;
   if (!isAnswered) {
     document.querySelectorAll('.letter-btn').forEach(btn => btn.addEventListener('click', () => { ensureAudio(); pressLetter(+btn.dataset.i); }));
     document.getElementById('undo').addEventListener('click', () => { ensureAudio(); undoLetter(); });
