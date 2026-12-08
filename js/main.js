@@ -7,7 +7,7 @@ let nightThemeOn = localStorage.getItem('nightThemeOn') === 'true';
 let titleClicks = 0;
 let ownedPets = JSON.parse(localStorage.getItem('ownedPets')) || [];
 let petPositions = JSON.parse(localStorage.getItem('petPositions')) || {};
-let petsVisible = localStorage.getItem('petsVisible') !== 'false'; // По умолчанию включены
+let petsVisible = localStorage.getItem('petsVisible') !== 'false'; 
 let lastBonusDate = localStorage.getItem('lastBonusDate') || null;
 let completedLevels = JSON.parse(localStorage.getItem('completedLevels')) || [];
 const app = document.getElementById('app');
@@ -29,9 +29,8 @@ function togglePetsVisibility() {
 function spawnPets() {
   const container = document.getElementById('petsContainer');
   if (!container) return;
-  container.innerHTML = ''; // Очищаем старых
-
-  if (!petsVisible) return; // Если выключено — ничего не рисуем
+  container.innerHTML = ''; 
+  if (!petsVisible) return; 
 
   ownedPets.forEach((id, index) => {
     const petData = PETS.find(p => p.id === id);
@@ -42,18 +41,14 @@ function spawnPets() {
     petEl.textContent = petData.emoji;
     petEl.id = `pet-${id}`;
 
-    // Берем сохраненную позицию (в процентах) или ставим внизу экрана
     let posX = petPositions[id] ? petPositions[id].x : 50 + (index * 10);
     let posY = petPositions[id] ? petPositions[id].y : 80 + (index % 3 * 5);
-
-    // Ограничиваем, чтобы не улетели за экран при первом запуске
     posX = Math.max(5, Math.min(posX, 90));
     posY = Math.max(5, Math.min(posY, 90));
 
-    petEl.style.left = posX + 'vw'; // Используем vw (проценты от ширины экрана)
-    petEl.style.top = posY + 'vh';  // Используем vh (проценты от высоты экрана)
+    petEl.style.left = posX + 'vw'; 
+    petEl.style.top = posY + 'vh';  
 
-    // Логика перетаскивания
     let isDragging = false;
     let startX, startY, initialX, initialY;
 
@@ -63,12 +58,8 @@ function spawnPets() {
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
       startX = clientX; startY = clientY;
-      
-      // Получаем текущие координаты в пикселях
       const rect = petEl.getBoundingClientRect();
-      initialX = rect.left;
-      initialY = rect.top;
-      
+      initialX = rect.left; initialY = rect.top;
       e.preventDefault();
     };
 
@@ -76,22 +67,13 @@ function spawnPets() {
       if (!isDragging) return;
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      
       let newX = initialX + (clientX - startX);
       let newY = initialY + (clientY - startY);
-
-      // Ограничиваем экраном (чтобы не улетели)
       newX = Math.max(0, Math.min(newX, window.innerWidth - 50));
       newY = Math.max(0, Math.min(newY, window.innerHeight - 50));
-
       petEl.style.left = newX + 'px';
       petEl.style.top = newY + 'px';
-      
-      // Переводим обратно в проценты для сохранения
-      petPositions[id] = { 
-        x: (newX / window.innerWidth) * 100, 
-        y: (newY / window.innerHeight) * 100 
-      };
+      petPositions[id] = { x: (newX / window.innerWidth) * 100, y: (newY / window.innerHeight) * 100 };
     };
 
     const onEnd = () => {
@@ -105,7 +87,6 @@ function spawnPets() {
     petEl.addEventListener('mousedown', onStart);
     document.addEventListener('mousemove', onMove);
     document.addEventListener('mouseup', onEnd);
-    
     petEl.addEventListener('touchstart', onStart, { passive: false });
     document.addEventListener('touchmove', onMove, { passive: false });
     document.addEventListener('touchend', onEnd);
@@ -113,7 +94,6 @@ function spawnPets() {
     container.appendChild(petEl);
   });
 }
-// ==============================
 
 function checkDailyBonus() {
   const today = new Date().toDateString();
@@ -189,7 +169,7 @@ function renderPets() {
     gridHtml += `</div>`;
   });
 
-  const toggleText = petsVisible ? 'Выключить' : 'Включить';
+  const toggleText = petsVisible ? 'Скрыть питомцев' : 'Показать питомцев';
   const toggleClass = petsVisible ? 'background:#d33;' : 'background:#2ea44f;';
 
   app.innerHTML = `<div class="mode-select">
@@ -197,7 +177,7 @@ function renderPets() {
     <p style="color:#888; margin-bottom:20px;">Баланс: 🪙 ${coins}</p>
     
     <div class="pet-toggle-container">
-      <div style="font-weight:bold;">Показывать питомцев на экране</div>
+      <div style="font-weight:bold;">Питомцы на экране</div>
       <button id="togglePetsBtn" style="padding:8px 16px; border:none; border-radius:8px; color:#fff; cursor:pointer; ${toggleClass}">${toggleText}</button>
     </div>
 
@@ -213,7 +193,7 @@ function renderPets() {
       const price = Number(btn.dataset.price);
       if (coins >= price) { 
         coins -= price; ownedPets.push(id); updateCoinsUI(); savePets(); renderPets(); playCorrect(); 
-        spawnPets(); // Спавним нового питомца на экран
+        spawnPets(); 
       }
       else { alert("Недостаточно монет!"); }
     });
@@ -285,4 +265,4 @@ if (nightThemeOn) { document.body.classList.add('night-theme'); }
 checkDailyBonus();
 renderModeSelect();
 createSnowflakes();
-spawnPets(); // Запускаем питомцев при старте
+spawnPets();
