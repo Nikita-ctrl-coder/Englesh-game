@@ -122,3 +122,30 @@ button.opt.wrong { background: #fde2e2; border-color: #d33; color: #a11; }
   cursor: grabbing;
   transform: scale(1.1);
 }
+/* Плавающие питомцы */
+.floating-pet {
+  position: fixed;
+  font-size: 50px; /* Чуть уменьшили размер */
+  cursor: grab;
+  user-select: none;
+  z-index: 9999; /* Поверх всего */
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+  transition: transform 0.1s;
+  touch-action: none; /* Важно для телефона, чтобы страница не скроллилась при перетаскивании */
+}
+.floating-pet:active {
+  cursor: grabbing;
+  transform: scale(1.1);
+}
+
+/* Настройки для кнопки включения/выключения питомцев */
+.pet-toggle-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fafbfc;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 2px solid #dfe5ec;
+  margin-bottom: 20px;
+}
