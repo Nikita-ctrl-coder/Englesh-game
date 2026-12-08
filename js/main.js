@@ -6,6 +6,7 @@ let hasNightTheme = localStorage.getItem('hasNightTheme') === 'true';
 let nightThemeOn = localStorage.getItem('nightThemeOn') === 'true';
 let titleClicks = 0;
 let ownedPets = JSON.parse(localStorage.getItem('ownedPets')) || [];
+let petPositions = JSON.parse(localStorage.getItem('petPositions')) || {}; // Храним позиции
 let lastBonusDate = localStorage.getItem('lastBonusDate') || null;
 let completedLevels = JSON.parse(localStorage.getItem('completedLevels')) || [];
 const app = document.getElementById('app');
@@ -14,6 +15,81 @@ function updateCoinsUI() { document.querySelectorAll('.coin-display').forEach(el
 function saveStats() { localStorage.setItem('bestStreak', bestStreak); localStorage.setItem('totalAnswered', totalAnswered); localStorage.setItem('totalCorrect', totalCorrect); }
 function savePets() { localStorage.setItem('ownedPets', JSON.stringify(ownedPets)); }
 function saveLevels() { localStorage.setItem('completedLevels', JSON.stringify(completedLevels)); }
+function savePetPositions() { localStorage.setItem('petPositions', JSON.stringify(petPositions)); }
+
+// ===== ПЛАВАЮЩИЕ ПИТОМЦЫ =====
+function spawnPets() {
+  const container = document.getElementById('petsContainer');
+  if (!container) return;
+  container.innerHTML = ''; // Очищаем старых
+
+  ownedPets.forEach(id => {
+    const petData = PETS.find(p => p.id === id);
+    if (!petData) return;
+
+    const petEl = document.createElement('div');
+    petEl.className = 'floating-pet';
+    petEl.textContent = petData.emoji;
+    petEl.id = `pet-${id}`;
+
+    // Берем сохраненную позицию или ставим рандомную
+    const pos = petPositions[id] || { x: Math.random() * (window.innerWidth - 100), y: Math.random() * (window.innerHeight - 100) };
+    petEl.style.left = pos.x + 'px';
+    petEl.style.top = pos.y + 'px';
+
+    // Логика перетаскивания
+    let isDragging = false;
+    let startX, startY, initialX, initialY;
+
+    const onStart = (e) => {
+      isDragging = true;
+      petEl.style.cursor = 'grabbing';
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      startX = clientX; startY = clientY;
+      initialX = parseInt(petEl.style.left, 10); initialY = parseInt(petEl.style.top, 10);
+      e.preventDefault();
+    };
+
+    const onMove = (e) => {
+      if (!isDragging) return;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      
+      let newX = initialX + (clientX - startX);
+      let newY = initialY + (clientY - startY);
+
+      // Ограничиваем экраном
+      newX = Math.max(0, Math.min(newX, window.innerWidth - 60));
+      newY = Math.max(0, Math.min(newY, window.innerHeight - 60));
+
+      petEl.style.left = newX + 'px';
+      petEl.style.top = newY + 'px';
+      
+      petPositions[id] = { x: newX, y: newY };
+    };
+
+    const onEnd = () => {
+      if (isDragging) {
+        isDragging = false;
+        petEl.style.cursor = 'grab';
+        savePetPositions();
+      }
+    };
+
+    // Обработчики для мыши и тача
+    petEl.addEventListener('mousedown', onStart);
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onEnd);
+    
+    petEl.addEventListener('touchstart', onStart, { passive: false });
+    document.addEventListener('touchmove', onMove, { passive: false });
+    document.addEventListener('touchend', onEnd);
+
+    container.appendChild(petEl);
+  });
+}
+// ==============================
 
 function checkDailyBonus() {
   const today = new Date().toDateString();
@@ -93,7 +169,10 @@ function renderPets() {
     btn.addEventListener('click', () => {
       const id = btn.dataset.id;
       const price = Number(btn.dataset.price);
-      if (coins >= price) { coins -= price; ownedPets.push(id); updateCoinsUI(); savePets(); renderPets(); playCorrect(); }
+      if (coins >= price) { 
+        coins -= price; ownedPets.push(id); updateCoinsUI(); savePets(); renderPets(); playCorrect(); 
+        spawnPets(); // Спавним нового питомца на экран
+      }
       else { alert("Недостаточно монет!"); }
     });
   });
@@ -160,9 +239,8 @@ document.addEventListener('click', (e) => { if (e.target && e.target.id === 'hom
 document.getElementById('shopBtn').addEventListener('click', () => { ensureAudio(); renderShop(); });
 document.getElementById('petsBtn').addEventListener('click', () => { ensureAudio(); renderPets(); });
 
-// Убрали подключение кнопок плеера, так как самого плеера больше нет
-
 if (nightThemeOn) { document.body.classList.add('night-theme'); }
 checkDailyBonus();
 renderModeSelect();
 createSnowflakes();
+spawnPets(); // Запускаем питомцев при старте
