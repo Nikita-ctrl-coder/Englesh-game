@@ -34,6 +34,9 @@ body.night-theme .pet-card { background: #334155; border-color: #475569; }
 .word-ru { font-size: 34px; font-weight: 800; text-align: center; color: #2563eb; margin-bottom: 6px; }
 .prompt { text-align: center; font-size: 15px; color: #888; margin-bottom: 20px; }
 
+/* Картинки */
+.word-image { display: block; margin: 0 auto 12px; max-height: 150px; max-width: 100%; object-fit: contain; border-radius: 12px; }
+
 /* Варианты ответов */
 .options { display: flex; flex-direction: column; gap: 10px; }
 button.opt { padding: 16px; font-size: 20px; text-align: center; cursor: pointer; border: 2px solid #dfe5ec; border-radius: 10px; background: #fafbfc; font-weight: 600; color: #222; }
@@ -105,3 +108,17 @@ button.opt.wrong { background: #fde2e2; border-color: #d33; color: #a11; }
 .pet-card { background: #fafbfc; border: 2px solid #dfe5ec; border-radius: 12px; padding: 10px; text-align: center; }
 .pet-card .pet-emoji { font-size: 40px; }
 .pet-card .pet-name { font-size: 12px; font-weight: 600; margin-top: 4px; }
+/* Плавающие питомцы */
+.floating-pet {
+  position: fixed;
+  font-size: 60px;
+  cursor: grab;
+  user-select: none;
+  z-index: 9999; /* Поверх всего */
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+  transition: transform 0.1s;
+}
+.floating-pet:active {
+  cursor: grabbing;
+  transform: scale(1.1);
+}
